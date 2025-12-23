@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>滞在・延長計算アプリ</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f8f9fa; color: #333; }
+        .container { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-width: 400px; margin: auto; }
+        h2 { font-size: 1.2rem; text-align: center; color: #007bff; }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; font-size: 0.85rem; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1.1rem; box-sizing: border-box; }
+        button { width: 100%; padding: 15px; background: #007bff; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+        .result-box { margin-top: 20px; border-top: 2px dashed #eee; padding-top: 20px; }
+        .result-item { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 1.1rem; }
+        .val { font-weight: bold; color: #d9534f; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>滞在・延長計算</h2>
+    
+    <div class="input-group">
+        <label>入店時間</label>
+        <input type="time" id="checkIn" value="12:00">
+    </div>
+    
+    <div class="input-group">
+        <label>退店時間</label>
+        <input type="time" id="checkOut" value="14:00">
+    </div>
+
+    <button onclick="calculateStay()">計算する</button>
+
+    <div class="result-box" id="results" style="display:none;">
+        <div class="result-item">
+            <span>滞在時間:</span>
+            <span><span id="stayMin" class="val">0</span> 分</span>
+        </div>
+        <div class="result-item">
+            <span>延長回数:</span>
+            <span><span id="extCount" class="val">0</span> 回</span>
+        </div>
+    </div>
+</div>
+
+<script>
+function calculateStay() {
+    const inVal = document.getElementById('checkIn').value;
+    const outVal = document.getElementById('checkOut').value;
+
+    if (!inVal || !outVal) return;
+
+    // 時間を分に変換
+    const [inH, inM] = inVal.split(':').map(Number);
+    const [outH, outM] = outVal.split(':').map(Number);
+    
+    let inTotal = inH * 60 + inM;
+    let outTotal = outH * 60 + outM;
+
+    // 日またぎ対応
+    if (outTotal < inTotal) outTotal += 24 * 60;
+
+    const diff = outTotal - inTotal;
+    let extensions = 0;
+
+    // 延長計算ロジック
+    // 最初90分は0回。91分目（余剰1分）から1回。
+    // 余剰が60分の倍数（0分）になった瞬間に次のカウントへ。
+    if (diff > 90) {
+        const excess = diff - 90;
+        extensions = Math.floor(excess / 60) + 1;
+    }
+
+    // 結果表示
+    document.getElementById('stayMin').innerText = diff;
+    document.getElementById('extCount').innerText = extensions;
+    document.getElementById('results').style.display = 'block';
+}
+</script>
+
+</body>
+</html>
